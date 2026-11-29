@@ -1,0 +1,160 @@
+{
+  "title": "Deterministic Storage Layout Compatibility Verification",
+  "methodology": "Foundry AST storageLayout extraction and slot-offset matrix diffing",
+  "timestamp": "",
+  "benchmarks": {
+    "compatible_upgrade": {
+      "v1_contract": "VaultV1",
+      "v2_contract": "VaultV2",
+      "status": "COMPATIBLE",
+      "is_compatible": true,
+      "total_v1_variables": 5,
+      "total_v2_variables": 7,
+      "preserved_variables": 5,
+      "added_variables": 2,
+      "incompatibilities_count": 0,
+      "matches": [
+        {
+          "slot": 0,
+          "offset": 0,
+          "label": "initialized",
+          "type": "t_bool",
+          "bytes": "1"
+        },
+        {
+          "slot": 0,
+          "offset": 1,
+          "label": "oracle",
+          "type": "t_address",
+          "bytes": "20"
+        },
+        {
+          "slot": 1,
+          "offset": 0,
+          "label": "version",
+          "type": "t_uint256",
+          "bytes": "32"
+        },
+        {
+          "slot": 2,
+          "offset": 0,
+          "label": "deposits",
+          "type": "t_mapping(t_address,t_uint256)",
+          "bytes": "32"
+        },
+        {
+          "slot": 3,
+          "offset": 0,
+          "label": "totalDeposits",
+          "type": "t_uint256",
+          "bytes": "32"
+        }
+      ],
+      "additions": [
+        {
+          "slot": 4,
+          "offset": 0,
+          "label": "yieldBoost",
+          "type": "t_mapping(t_address,t_uint256)",
+          "bytes": "32",
+          "is_safely_appended": true
+        },
+        {
+          "slot": 5,
+          "offset": 0,
+          "label": "protocolFee",
+          "type": "t_uint256",
+          "bytes": "32",
+          "is_safely_appended": true
+        }
+      ],
+      "incompatibilities": []
+    },
+    "incompatible_upgrade": {
+      "v1_contract": "VaultV1",
+      "v2_contract": "VaultV2Unsafe",
+      "status": "INCOMPATIBLE",
+      "is_compatible": false,
+      "total_v1_variables": 5,
+      "total_v2_variables": 5,
+      "preserved_variables": 0,
+      "added_variables": 1,
+      "incompatibilities_count": 6,
+      "matches": [],
+      "additions": [
+        {
+          "slot": 2,
+          "offset": 20,
+          "label": "initialized",
+          "type": "t_bool",
+          "bytes": "1",
+          "is_safely_appended": false
+        }
+      ],
+      "incompatibilities": [
+        {
+          "severity": "CRITICAL",
+          "category": "TYPE_MUTATION_COLLISION",
+          "slot": 0,
+          "offset": 0,
+          "v1_variable": "initialized",
+          "v1_type": "t_bool",
+          "v2_variable": "protocolFee",
+          "v2_type": "t_uint256",
+          "description": "Type mismatch at slot 0, offset 0: 'initialized' (t_bool) mutated to 'protocolFee' (t_uint256) in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "MISSING_OR_MOVED_VARIABLE",
+          "slot": 0,
+          "offset": 1,
+          "v1_variable": "oracle",
+          "v1_type": "t_address",
+          "description": "Variable 'oracle' at slot 0, offset 1 is missing or shifted in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "TYPE_MUTATION_COLLISION",
+          "slot": 1,
+          "offset": 0,
+          "v1_variable": "version",
+          "v1_type": "t_uint256",
+          "v2_variable": "deposits",
+          "v2_type": "t_mapping(t_address,t_uint256)",
+          "description": "Type mismatch at slot 1, offset 0: 'version' (t_uint256) mutated to 'deposits' (t_mapping(t_address,t_uint256)) in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "TYPE_MUTATION_COLLISION",
+          "slot": 2,
+          "offset": 0,
+          "v1_variable": "deposits",
+          "v1_type": "t_mapping(t_address,t_uint256)",
+          "v2_variable": "oracle",
+          "v2_type": "t_address",
+          "description": "Type mismatch at slot 2, offset 0: 'deposits' (t_mapping(t_address,t_uint256)) mutated to 'oracle' (t_address) in VaultV2Unsafe."
+        },
+        {
+          "severity": "HIGH",
+          "category": "VARIABLE_REORDER_OR_RENAME",
+          "slot": 3,
+          "offset": 0,
+          "v1_variable": "totalDeposits",
+          "v2_variable": "version",
+          "type": "t_uint256",
+          "description": "Variable at slot 3, offset 0 renamed from 'totalDeposits' to 'version' in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "UNSAFE_SLOT_INSERTION",
+          "slot": 2,
+          "offset": 20,
+          "v2_variable": "initialized",
+          "v2_type": "t_bool",
+          "description": "New variable 'initialized' inserted into existing slot 2 (below max V1 slot 3)."
+        }
+      ]
+    }
+  },
+  "overall_status": "VERIFIED_DETERMINISTIC"
+}

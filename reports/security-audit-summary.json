@@ -1,0 +1,764 @@
+{
+  "project": "Smart Contract Security Testing Across the Deployment Lifecycle",
+  "timestamp": "2026-10-06T06:17:46.654957+00:00",
+  "overall_status": "COMPLETED",
+  "status_semantics": {
+    "overall_status": "Describes research pipeline execution, not absence of security findings.",
+    "security_findings": "Findings are preserved separately as research evidence.",
+    "optional_analysis": "Optional analysis warnings do not fail the mandatory pipeline."
+  },
+  "stages": [
+    {
+      "id": "stage_1",
+      "name": "Pre-deployment Unit & Static Analysis",
+      "status": "PASS",
+      "description": "Baseline functional unit testing, gas profiling, and static AST security analysis."
+    },
+    {
+      "id": "stage_2",
+      "name": "Upgrade Proxy & Storage-Layout Compatibility",
+      "status": "PASS",
+      "description": "Proxy delegation security, authorization boundaries, and deterministic storage slot diffing."
+    },
+    {
+      "id": "stage_3",
+      "name": "Economic Invariants & Adversarial Workloads",
+      "status": "PASS",
+      "description": "Multi-scenario transaction reordering, liquidation race condition stress, and stateful invariant checking."
+    },
+    {
+      "id": "stage_4",
+      "name": "Consolidated Security Findings & Metrics",
+      "status": "COMPLETED",
+      "description": "Unified JSON synthesis persisting findings, gas tables, and multi-stage lifecycle statuses."
+    }
+  ],
+  "step_executions": [
+    {
+      "step": "forge_build",
+      "stage": "Stage 1",
+      "command": "forge build",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 2.96
+    },
+    {
+      "step": "baseline_unit_tests",
+      "stage": "Stage 1",
+      "command": "forge test --match-path test/unit/EconomicTest.t.sol -vv",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.65,
+      "metrics": {
+        "total_tests": 2,
+        "passed": 2,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "test_DepositAndMintSolvent",
+            "status": "PASS",
+            "gas": 77541
+          },
+          {
+            "name": "test_LiquidationOnPriceCrash",
+            "status": "PASS",
+            "gas": 74355
+          }
+        ]
+      }
+    },
+    {
+      "step": "gas_profiling",
+      "stage": "Stage 1",
+      "command": "forge test --match-path test/unit/EconomicTest.t.sol --gas-report",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 0.44
+    },
+    {
+      "step": "slither_static_analysis",
+      "stage": "Stage 1",
+      "command": "slither contracts/reference/ --json reports/slither-report.json",
+      "exit_code": 255,
+      "status": "COMPLETED_WITH_FINDINGS",
+      "duration_seconds": 2.64,
+      "findings_count": 3,
+      "impact_summary": {
+        "High": 0,
+        "Medium": 1,
+        "Low": 1,
+        "Informational": 1,
+        "Optimization": 0
+      }
+    },
+    {
+      "step": "proxy_upgrade_tests",
+      "stage": "Stage 2",
+      "command": "forge test --match-path test/integration/ProxyUpgradeTest.t.sol -vv",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 3.6,
+      "metrics": {
+        "total_tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "test_AuthorizedUpgradeSucceeds",
+            "status": "PASS",
+            "gas": 27855
+          },
+          {
+            "name": "test_DemonstrateStorageCorruptionOnUnsafeUpgrade",
+            "status": "PASS",
+            "gas": 87414
+          },
+          {
+            "name": "test_ProxyDelegatesToV1",
+            "status": "PASS",
+            "gas": 79976
+          },
+          {
+            "name": "test_RevertOnEmptyCodeUpgrade",
+            "status": "PASS",
+            "gas": 16417
+          },
+          {
+            "name": "test_RevertOnZeroAddressUpgrade",
+            "status": "PASS",
+            "gas": 13809
+          },
+          {
+            "name": "test_StatePreservedAcrossUpgrade",
+            "status": "PASS",
+            "gas": 97434
+          },
+          {
+            "name": "test_UnauthorizedUpgradeReverts",
+            "status": "PASS",
+            "gas": 21393
+          },
+          {
+            "name": "test_V2LogicAccessibleThroughProxy",
+            "status": "PASS",
+            "gas": 142240
+          }
+        ]
+      }
+    },
+    {
+      "step": "storage_layout_verification",
+      "stage": "Stage 2",
+      "command": "python3 scripts/storage_layout_comparator.py",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 1.18,
+      "overall_status": "VERIFIED_DETERMINISTIC"
+    },
+    {
+      "step": "stateful_invariant_tests",
+      "stage": "Stage 3",
+      "command": "forge test --match-path test/invariant/EconomicInvariant.t.sol -vv",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 6.69,
+      "metrics": {
+        "total_tests": 5,
+        "passed": 5,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "invariant_ActorCollateralIntegrity",
+            "status": "PASS",
+            "gas": null
+          },
+          {
+            "name": "invariant_ActorDebtIntegrity",
+            "status": "PASS",
+            "gas": null
+          },
+          {
+            "name": "invariant_LiquidatedPositionConsistency",
+            "status": "PASS",
+            "gas": null
+          },
+          {
+            "name": "invariant_SolvencyCapacity",
+            "status": "PASS",
+            "gas": null
+          },
+          {
+            "name": "invariant_VaultBalanceMatchesTotalCollateral",
+            "status": "PASS",
+            "gas": null
+          }
+        ]
+      }
+    },
+    {
+      "step": "adversarial_workload_tests",
+      "stage": "Stage 3",
+      "command": "forge test --match-path test/integration/AdversarialWorkloadTest.t.sol -vv",
+      "exit_code": 0,
+      "status": "PASS",
+      "duration_seconds": 3.63,
+      "metrics": {
+        "total_tests": 5,
+        "passed": 5,
+        "failed": 0,
+        "tests": [
+          {
+            "name": "test_AdversarialInvalidOraclePriceReverts",
+            "status": "PASS",
+            "gas": 90965
+          },
+          {
+            "name": "test_AdversarialPriceDropPrecedingLiquidation",
+            "status": "PASS",
+            "gas": 84382
+          },
+          {
+            "name": "test_ConcurrentMultiActorDownturnWorkload",
+            "status": "PASS",
+            "gas": 200256
+          },
+          {
+            "name": "test_RepeatedBorrowLiquidationLifecycle",
+            "status": "PASS",
+            "gas": 203456
+          },
+          {
+            "name": "test_TransactionOrdering_LiquidationRaceCondition",
+            "status": "PASS",
+            "gas": 104469
+          }
+        ]
+      }
+    },
+    {
+      "step": "mythril_symbolic_analysis",
+      "stage": "Stage 3",
+      "command": "python3 scripts/run_mythril.py",
+      "exit_code": 1,
+      "status": "WARNING",
+      "duration_seconds": 28.03,
+      "optional": true,
+      "issues_found": 0
+    }
+  ],
+  "unitTests": {
+    "suite": "EconomicTest",
+    "contract": "contracts/reference/EconomicVault.sol",
+    "passed": 2,
+    "failed": 0,
+    "total": 2,
+    "tests": [
+      {
+        "name": "test_DepositAndMintSolvent",
+        "status": "PASS",
+        "gas": 77541
+      },
+      {
+        "name": "test_LiquidationOnPriceCrash",
+        "status": "PASS",
+        "gas": 74355
+      }
+    ]
+  },
+  "staticAnalysis": {
+    "tool": "Slither 0.11.6",
+    "target": "contracts/reference/EconomicVault.sol",
+    "execution_status": "COMPLETED_WITH_FINDINGS",
+    "exit_code": 255,
+    "findings_count": 3,
+    "impact_summary": {
+      "High": 0,
+      "Medium": 1,
+      "Low": 1,
+      "Informational": 1,
+      "Optimization": 0
+    },
+    "findings": [
+      {
+        "source": "Slither",
+        "detector": "divide-before-multiply",
+        "impact": "Medium",
+        "confidence": "Medium",
+        "contract": "EconomicVault",
+        "lines": [
+          67,
+          68,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82
+        ],
+        "description": "EconomicVault.getCollateralRatio(address) (contracts/reference/EconomicVault.sol#67-82) performs a multiplication on the result of a division:\n\t- collateralValueUSD = (collateralETH[user] * uint256(ethPrice)) / PRECISION (contracts/reference/EconomicVault.sol#78-79)\n\t- (collateralValueUSD * 100) / u..."
+      },
+      {
+        "source": "Slither",
+        "detector": "reentrancy-events",
+        "impact": "Low",
+        "confidence": "Medium",
+        "contract": "EconomicVault",
+        "lines": [
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65
+        ],
+        "description": "Reentrancy in EconomicVault.liquidate(address) (contracts/reference/EconomicVault.sol#51-65):\n\tExternal calls:\n\t- (ok,None) = msg.sender.call{value: userCollateral}() (contracts/reference/EconomicVault.sol#61)\n\tEvent emitted after the call(s):\n\t- LiquidationExecuted(msg.sender,borrower,userDebt) (co..."
+      },
+      {
+        "source": "Slither",
+        "detector": "low-level-calls",
+        "impact": "Informational",
+        "confidence": "High",
+        "contract": "EconomicVault",
+        "lines": [
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65
+        ],
+        "description": "Low level call in EconomicVault.liquidate(address) (contracts/reference/EconomicVault.sol#51-65):\n\t- (ok,None) = msg.sender.call{value: userCollateral}() (contracts/reference/EconomicVault.sol#61)"
+      }
+    ]
+  },
+  "upgradeAnalysis": {
+    "suite": "ProxyUpgradeTest",
+    "architecture": "MinimalEducationalProxy (EIP-1967 isolated storage slots)",
+    "passed": 8,
+    "failed": 0,
+    "total": 8,
+    "verified_properties": [
+      "Proxy delegation to V1",
+      "Unauthorized upgrade rejection",
+      "Authorized upgrade implementation change",
+      "State preservation across upgrade",
+      "V2 extended logic accessibility",
+      "Zero address upgrade rejection",
+      "Empty code address upgrade rejection",
+      "Deterministic storage slot collision detection"
+    ]
+  },
+  "storageLayout": {
+    "status": "VERIFIED_DETERMINISTIC",
+    "methodology": "Foundry AST storageLayout extraction and slot-offset matrix diffing",
+    "compatible_upgrade": {
+      "v1_contract": "VaultV1",
+      "v2_contract": "VaultV2",
+      "status": "COMPATIBLE",
+      "is_compatible": true,
+      "total_v1_variables": 5,
+      "total_v2_variables": 7,
+      "preserved_variables": 5,
+      "added_variables": 2,
+      "incompatibilities_count": 0,
+      "matches": [
+        {
+          "slot": 0,
+          "offset": 0,
+          "label": "initialized",
+          "type": "t_bool",
+          "bytes": "1"
+        },
+        {
+          "slot": 0,
+          "offset": 1,
+          "label": "oracle",
+          "type": "t_address",
+          "bytes": "20"
+        },
+        {
+          "slot": 1,
+          "offset": 0,
+          "label": "version",
+          "type": "t_uint256",
+          "bytes": "32"
+        },
+        {
+          "slot": 2,
+          "offset": 0,
+          "label": "deposits",
+          "type": "t_mapping(t_address,t_uint256)",
+          "bytes": "32"
+        },
+        {
+          "slot": 3,
+          "offset": 0,
+          "label": "totalDeposits",
+          "type": "t_uint256",
+          "bytes": "32"
+        }
+      ],
+      "additions": [
+        {
+          "slot": 4,
+          "offset": 0,
+          "label": "yieldBoost",
+          "type": "t_mapping(t_address,t_uint256)",
+          "bytes": "32",
+          "is_safely_appended": true
+        },
+        {
+          "slot": 5,
+          "offset": 0,
+          "label": "protocolFee",
+          "type": "t_uint256",
+          "bytes": "32",
+          "is_safely_appended": true
+        }
+      ],
+      "incompatibilities": []
+    },
+    "incompatible_upgrade": {
+      "v1_contract": "VaultV1",
+      "v2_contract": "VaultV2Unsafe",
+      "status": "INCOMPATIBLE",
+      "is_compatible": false,
+      "total_v1_variables": 5,
+      "total_v2_variables": 5,
+      "preserved_variables": 0,
+      "added_variables": 1,
+      "incompatibilities_count": 6,
+      "matches": [],
+      "additions": [
+        {
+          "slot": 2,
+          "offset": 20,
+          "label": "initialized",
+          "type": "t_bool",
+          "bytes": "1",
+          "is_safely_appended": false
+        }
+      ],
+      "incompatibilities": [
+        {
+          "severity": "CRITICAL",
+          "category": "TYPE_MUTATION_COLLISION",
+          "slot": 0,
+          "offset": 0,
+          "v1_variable": "initialized",
+          "v1_type": "t_bool",
+          "v2_variable": "protocolFee",
+          "v2_type": "t_uint256",
+          "description": "Type mismatch at slot 0, offset 0: 'initialized' (t_bool) mutated to 'protocolFee' (t_uint256) in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "MISSING_OR_MOVED_VARIABLE",
+          "slot": 0,
+          "offset": 1,
+          "v1_variable": "oracle",
+          "v1_type": "t_address",
+          "description": "Variable 'oracle' at slot 0, offset 1 is missing or shifted in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "TYPE_MUTATION_COLLISION",
+          "slot": 1,
+          "offset": 0,
+          "v1_variable": "version",
+          "v1_type": "t_uint256",
+          "v2_variable": "deposits",
+          "v2_type": "t_mapping(t_address,t_uint256)",
+          "description": "Type mismatch at slot 1, offset 0: 'version' (t_uint256) mutated to 'deposits' (t_mapping(t_address,t_uint256)) in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "TYPE_MUTATION_COLLISION",
+          "slot": 2,
+          "offset": 0,
+          "v1_variable": "deposits",
+          "v1_type": "t_mapping(t_address,t_uint256)",
+          "v2_variable": "oracle",
+          "v2_type": "t_address",
+          "description": "Type mismatch at slot 2, offset 0: 'deposits' (t_mapping(t_address,t_uint256)) mutated to 'oracle' (t_address) in VaultV2Unsafe."
+        },
+        {
+          "severity": "HIGH",
+          "category": "VARIABLE_REORDER_OR_RENAME",
+          "slot": 3,
+          "offset": 0,
+          "v1_variable": "totalDeposits",
+          "v2_variable": "version",
+          "type": "t_uint256",
+          "description": "Variable at slot 3, offset 0 renamed from 'totalDeposits' to 'version' in VaultV2Unsafe."
+        },
+        {
+          "severity": "CRITICAL",
+          "category": "UNSAFE_SLOT_INSERTION",
+          "slot": 2,
+          "offset": 20,
+          "v2_variable": "initialized",
+          "v2_type": "t_bool",
+          "description": "New variable 'initialized' inserted into existing slot 2 (below max V1 slot 3)."
+        }
+      ]
+    }
+  },
+  "invariantTesting": {
+    "suite": "EconomicInvariantTest",
+    "runs_per_invariant": 128,
+    "calls_per_invariant": 4096,
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "verified_invariants": [
+      "invariant_VaultBalanceMatchesTotalCollateral",
+      "invariant_ActorCollateralIntegrity",
+      "invariant_ActorDebtIntegrity",
+      "invariant_LiquidatedPositionConsistency",
+      "invariant_SolvencyCapacity"
+    ]
+  },
+  "adversarialTesting": {
+    "suite": "AdversarialWorkloadTest",
+    "passed": 5,
+    "failed": 0,
+    "total": 5,
+    "evaluated_scenarios": [
+      "test_AdversarialPriceDropPrecedingLiquidation",
+      "test_TransactionOrdering_LiquidationRaceCondition",
+      "test_ConcurrentMultiActorDownturnWorkload",
+      "test_RepeatedBorrowLiquidationLifecycle",
+      "test_AdversarialInvalidOraclePriceReverts"
+    ]
+  },
+  "gasMetrics": {
+    "EconomicVault": {
+      "debtUSD": {
+        "min": 2890,
+        "avg": 2890,
+        "median": 2890,
+        "max": 2890,
+        "calls": 1
+      },
+      "depositCollateral": {
+        "min": 45193,
+        "avg": 45193,
+        "median": 45193,
+        "max": 45193,
+        "calls": 2
+      },
+      "getCollateralRatio": {
+        "min": 11352,
+        "avg": 11352,
+        "median": 11352,
+        "max": 11352,
+        "calls": 1
+      },
+      "liquidate": {
+        "min": 38502,
+        "avg": 38502,
+        "median": 38502,
+        "max": 38502,
+        "calls": 1
+      },
+      "mintDebt": {
+        "min": 54502,
+        "avg": 54502,
+        "median": 54502,
+        "max": 54502,
+        "calls": 2
+      }
+    },
+    "MockOracle": {
+      "latestAnswer": {
+        "min": 2410,
+        "avg": 2410,
+        "median": 2410,
+        "max": 2410,
+        "calls": 4
+      },
+      "setPrice": {
+        "min": 26690,
+        "avg": 26690,
+        "median": 26690,
+        "max": 26690,
+        "calls": 1
+      }
+    }
+  },
+  "mythril": {
+    "status": "WARNING",
+    "optional": true,
+    "duration_seconds": 27.92,
+    "error": "Exit code 0. Output: /home/aasri/mythril-venv/lib/python3.12/site-packages/eth/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to ",
+    "issues": [],
+    "success": false
+  },
+  "findings": [
+    {
+      "source": "Slither",
+      "detector": "divide-before-multiply",
+      "impact": "Medium",
+      "confidence": "Medium",
+      "contract": "EconomicVault",
+      "lines": [
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82
+      ],
+      "description": "EconomicVault.getCollateralRatio(address) (contracts/reference/EconomicVault.sol#67-82) performs a multiplication on the result of a division:\n\t- collateralValueUSD = (collateralETH[user] * uint256(ethPrice)) / PRECISION (contracts/reference/EconomicVault.sol#78-79)\n\t- (collateralValueUSD * 100) / u..."
+    },
+    {
+      "source": "Slither",
+      "detector": "reentrancy-events",
+      "impact": "Low",
+      "confidence": "Medium",
+      "contract": "EconomicVault",
+      "lines": [
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "description": "Reentrancy in EconomicVault.liquidate(address) (contracts/reference/EconomicVault.sol#51-65):\n\tExternal calls:\n\t- (ok,None) = msg.sender.call{value: userCollateral}() (contracts/reference/EconomicVault.sol#61)\n\tEvent emitted after the call(s):\n\t- LiquidationExecuted(msg.sender,borrower,userDebt) (co..."
+    },
+    {
+      "source": "Slither",
+      "detector": "low-level-calls",
+      "impact": "Informational",
+      "confidence": "High",
+      "contract": "EconomicVault",
+      "lines": [
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "description": "Low level call in EconomicVault.liquidate(address) (contracts/reference/EconomicVault.sol#51-65):\n\t- (ok,None) = msg.sender.call{value: userCollateral}() (contracts/reference/EconomicVault.sol#61)"
+    },
+    {
+      "source": "StorageLayoutComparator",
+      "detector": "TYPE_MUTATION_COLLISION",
+      "impact": "CRITICAL",
+      "confidence": "Deterministic",
+      "contract": "VaultV2Unsafe",
+      "lines": [],
+      "description": "Type mismatch at slot 0, offset 0: 'initialized' (t_bool) mutated to 'protocolFee' (t_uint256) in VaultV2Unsafe."
+    },
+    {
+      "source": "StorageLayoutComparator",
+      "detector": "MISSING_OR_MOVED_VARIABLE",
+      "impact": "CRITICAL",
+      "confidence": "Deterministic",
+      "contract": "VaultV2Unsafe",
+      "lines": [],
+      "description": "Variable 'oracle' at slot 0, offset 1 is missing or shifted in VaultV2Unsafe."
+    },
+    {
+      "source": "StorageLayoutComparator",
+      "detector": "TYPE_MUTATION_COLLISION",
+      "impact": "CRITICAL",
+      "confidence": "Deterministic",
+      "contract": "VaultV2Unsafe",
+      "lines": [],
+      "description": "Type mismatch at slot 1, offset 0: 'version' (t_uint256) mutated to 'deposits' (t_mapping(t_address,t_uint256)) in VaultV2Unsafe."
+    },
+    {
+      "source": "StorageLayoutComparator",
+      "detector": "TYPE_MUTATION_COLLISION",
+      "impact": "CRITICAL",
+      "confidence": "Deterministic",
+      "contract": "VaultV2Unsafe",
+      "lines": [],
+      "description": "Type mismatch at slot 2, offset 0: 'deposits' (t_mapping(t_address,t_uint256)) mutated to 'oracle' (t_address) in VaultV2Unsafe."
+    },
+    {
+      "source": "StorageLayoutComparator",
+      "detector": "VARIABLE_REORDER_OR_RENAME",
+      "impact": "HIGH",
+      "confidence": "Deterministic",
+      "contract": "VaultV2Unsafe",
+      "lines": [],
+      "description": "Variable at slot 3, offset 0 renamed from 'totalDeposits' to 'version' in VaultV2Unsafe."
+    },
+    {
+      "source": "StorageLayoutComparator",
+      "detector": "UNSAFE_SLOT_INSERTION",
+      "impact": "CRITICAL",
+      "confidence": "Deterministic",
+      "contract": "VaultV2Unsafe",
+      "lines": [],
+      "description": "New variable 'initialized' inserted into existing slot 2 (below max V1 slot 3)."
+    }
+  ],
+  "findings_summary": {
+    "total_findings": 9,
+    "critical": 5,
+    "high": 1,
+    "medium": 1,
+    "low": 1,
+    "informational": 1
+  }
+}
