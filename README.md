@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Smart Contract Security Testing Across the Deployment Lifecycle
 
 A multi-stage, lifecycle-oriented smart contract security verification framework covering pre-deployment unit testing, static AST analysis, upgradeable proxy delegation, deterministic storage-layout compatibility verification, stateful economic invariants, and adversarial transaction-order workloads.
@@ -45,3 +46,6 @@ python3 scripts/storage_layout_comparator.py
 # 4. Run full consolidated security pipeline
 python3 scripts/run_security_pipeline.py
 ```
+=======
+# Smart Contract Security Testing 
+>>>>>>> 3b37b01e1b0c60ad776a51f72bbdf08868345f37
