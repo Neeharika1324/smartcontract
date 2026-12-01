@@ -1,7 +1,7 @@
 {
   "status": "WARNING",
   "optional": true,
-  "duration_seconds": 27.92,
+  "duration_seconds": 12.96,
   "error": "Exit code 0. Output: /home/aasri/mythril-venv/lib/python3.12/site-packages/eth/__init__.py:1: UserWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html. The pkg_resources package is slated for removal as early as 2025-11-30. Refrain from using this package or pin to ",
   "issues": [],
   "success": false
